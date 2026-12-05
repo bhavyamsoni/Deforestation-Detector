@@ -1,0 +1,45 @@
+# Default configuration for Deforestation Detector
+aoi:
+  name: "Western Ghats (Kodagu, India)"
+  # [min_lon, min_lat, max_lon, max_lat] (~15km x 15km forested region)
+  bbox: [75.65, 12.15, 75.80, 12.30]
+
+stac:
+  url: "https://planetarycomputer.microsoft.com/api/stac/v1"
+  collection: "sentinel-2-l2a"
+  worldcover_collection: "esa-worldcover"
+  max_cloud_cover: 20
+  # 10m bands: Blue, Green, Red, NIR + Scene Classification Layer (20m -> 10m)
+  bands: ["B02", "B03", "B04", "B08"]
+  scl_band: "SCL"
+
+preprocessing:
+  patch_size: 256
+  patch_stride: 192
+  # Sentinel-2 L2A reflectance scale factor (0-10000 -> 0.0-1.0)
+  reflectance_scale: 10000.0
+  # SCL classes considered valid (clear): 4=Vegetation, 5=Not-vegetated, 6=Water, 7=Unclassified
+  valid_scl_classes: [4, 5, 6, 7]
+  # Add NDVI as 5th channel: [R, G, B, NIR, NDVI]
+  use_ndvi: true
+
+model:
+  encoder_name: "mobilenet_v2"
+  encoder_weights: null
+  in_channels: 5
+  classes: 1
+  checkpoint_path: "checkpoints/unet_forest.pt"
+
+training:
+  epochs: 8
+  batch_size: 8
+  learning_rate: 0.001
+  val_split: 0.2
+  num_workers: 0
+
+change_detection:
+  forest_threshold: 0.55
+  non_forest_threshold: 0.40
+  # Minimum cleared patch size in pixels (at 10m x 10m = 100 m^2 = 0.01 ha per pixel)
+  # 10 pixels = 0.1 hectares
+  min_cleared_pixels: 10

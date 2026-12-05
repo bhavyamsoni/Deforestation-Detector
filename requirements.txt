@@ -1,0 +1,14 @@
+torch
+segmentation-models-pytorch
+pystac-client
+planetary-computer
+rasterio
+geopandas
+shapely
+scikit-image
+numpy
+pyyaml
+streamlit
+folium
+streamlit-folium
+pytest
